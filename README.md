@@ -13,6 +13,8 @@
 
 Get the URL of a Google Emoji Kitchen image for two emojis.
 
+![A Go program asks for the mix of fire and grinning face, gets the Emoji Kitchen URL, downloads it with curl and opens it in Ristretto](docs/images/go-example.png)
+
 ## Install
 
 ```sh
