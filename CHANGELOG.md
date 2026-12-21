@@ -1,5 +1,15 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- New data from Google, up to 20 October 2026: 2768 more combinations.
+
+### Fixed
+
+- 16 combinations that Google no longer has are gone. Their URLs were 404s.
+
 ## [2.2.1] - 00:54 CEST 01-11-2026
 
 ### Added
