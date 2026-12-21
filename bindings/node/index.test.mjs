@@ -97,6 +97,26 @@ test('googleRequestUrlEmojiPart formats codepoints for the URL', () => {
     assert.equal(googleRequestUrlEmojiPart('1f642-200d-2194-FE0F'), 'u1f642-u200d-u2194-ufe0f');
 });
 
+// converter.ts copies these from a third-party site into the URLs of every package
+test('the data holds only hex codepoints and dates', () => {
+    const { $d, $e } = emojiCompatibilityData;
+    const codepoints = /^[0-9a-f]{2,6}(-[0-9a-f]{2,6})*$/;
+    const isEmoji = (emoji) => (typeof emoji === 'number' ? emoji > 0 && emoji <= 0x10ffff : codepoints.test(emoji));
+
+    assert.deepEqual(
+        supportedEmojis.filter((key) => !codepoints.test(key)),
+        []
+    );
+    assert.deepEqual(
+        $e.filter((emoji) => !isEmoji(emoji)),
+        []
+    );
+    assert.deepEqual(
+        $d.filter((date) => !/^20\d{6}$/.test(date)),
+        []
+    );
+});
+
 test('compressed data only references existing lookup entries', () => {
     const { $d, $e } = emojiCompatibilityData;
 
