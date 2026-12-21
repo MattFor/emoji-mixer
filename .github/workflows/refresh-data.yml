@@ -6,36 +6,35 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 jobs:
   refresh:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.14'
-      - uses: actions/setup-go@v7
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: '1.27'
           cache: false
-      - uses: denoland/setup-deno@v2
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
         with:
           deno-version: v2.9.8
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: '8.5'
           tools: composer
           coverage: none
-      - uses: ruby/setup-ruby@v1
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
           ruby-version: '4.0'
-      - uses: actions/setup-dotnet@v6
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: '10.0.x'
       - name: Install
@@ -60,8 +59,35 @@ jobs:
         run: ruby -Ibindings/ruby/lib bindings/ruby/test/test_emoji_mixer.rb
       - name: .NET tests
         run: dotnet run --project bindings/dotnet/EmojiMixer.Tests -c Release
-      - uses: peter-evans/create-pull-request@v8
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          branch: refresh-data
-          title: Refresh Emoji Kitchen data
-          commit-message: Refresh Emoji Kitchen data
+          name: data
+          path: compatibility.json
+
+  # The toolchains above run without the write token; only the data file comes over.
+  # Actions may not open pull requests in this repository: the summary of the run links to the form.
+  push:
+    needs: refresh
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: data
+      - name: Push the new data
+        run: |
+          if git diff --quiet; then
+            echo 'The data has not changed.' >> "$GITHUB_STEP_SUMMARY"
+            exit
+          fi
+          # The same data again would only drop the checks of an open pull request
+          if ! git fetch -q origin refresh-data || ! git diff --quiet FETCH_HEAD -- compatibility.json; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git switch -q -C refresh-data
+            git commit -qam 'Refresh Emoji Kitchen data'
+            git push --force origin refresh-data
+          fi
+          echo "New data: [open the pull request]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/master...refresh-data?expand=1)" >> "$GITHUB_STEP_SUMMARY"
