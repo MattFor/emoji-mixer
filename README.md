@@ -13,7 +13,7 @@
 
 Get the URL of a Google Emoji Kitchen image for two emojis.
 
-![A JavaScript and a Python program print Emoji Kitchen URLs, next to twelve mixes, such as an octopus with sunglasses and a crying slice of bread](docs/images/showcase.png)
+![A JavaScript and a Python program print Emoji Kitchen URLs, next to twelve mixes, such as an octopus with sunglasses and a crying slice of bread](https://raw.githubusercontent.com/MattFor/emoji-mixer/master/docs/images/showcase.png)
 
 ## Install
 
