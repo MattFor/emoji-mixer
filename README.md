@@ -16,6 +16,8 @@
 
 Get the URL of a Google Emoji Kitchen image for two emojis.
 
+**[emojimixer.mattfor.com](https://emojimixer.mattfor.com/)** shows every mix in one table, with its URL and its line of code.
+
 ![Two emojis fly at each other and become one Emoji Kitchen mix, eight times: a laughing fire, an octopus with sunglasses, a crying slice of bread. Each mix shows the call that finds it in another language](https://raw.githubusercontent.com/MattFor/emoji-mixer/master/docs/images/showcase.gif)
 
 ## Features
